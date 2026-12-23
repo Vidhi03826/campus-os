@@ -112,3 +112,10 @@ export const updateStudentProfile = async (profileData) => {
     );
     return response.data;
 };
+export const getJobMatches = async (limit = 10) => {
+    const response = await api.get(
+        "/api/students/me/job-matches",
+        { params: { limit } }
+    );
+    return response.data;
+};

@@ -150,26 +150,26 @@ function RecruiterDashboard() {
         location: "",
         designation: "",
     });
-    const loadCompany = useCallback(async () => {
-        try {
-            setCompanyLoading(true);
-
-            const data = await getMyCompany();
-            setCompany(data);
-            setShowCompanyForm(false);
-
-        } catch (error) {
-            if (error.response?.status === 404) {
-                setCompany(null);
-                setShowCompanyForm(true);
-            } else {
-                console.error("Failed to load recruiter profile:", error);
-                setError(getErrorMessage(error));
-            }
-        } finally {
-            setCompanyLoading(false);
-        }
-    }, []);
+    // const loadCompany = useCallback(async () => {
+    //     try {
+    //         setCompanyLoading(true);
+    //
+    //         const data = await getMyCompany();
+    //         setCompany(data);
+    //         setShowCompanyForm(false);
+    //
+    //     } catch (error) {
+    //         if (error.response?.status === 404) {
+    //             setCompany(null);
+    //             setShowCompanyForm(true);
+    //         } else {
+    //             console.error("Failed to load recruiter profile:", error);
+    //             setError(getErrorMessage(error));
+    //         }
+    //     } finally {
+    //         setCompanyLoading(false);
+    //     }
+    // }, []);
     const loadJobs = useCallback(async (isRefresh = false) => {
         if (isRefresh) {
             setRefreshing(true);
@@ -193,15 +193,56 @@ function RecruiterDashboard() {
     }, []);
 
     useEffect(() => {
-        // Defer the initial requests so their loading-state updates happen
-        // outside the synchronous effect body.
-        const timer = window.setTimeout(() => {
-            loadJobs();
-            loadCompany();
-        }, 0);
+        let cancelled = false;
 
-        return () => window.clearTimeout(timer);
-    }, [loadJobs, loadCompany]);
+        const initializeWorkspace = async () => {
+            setCompanyLoading(true);
+            setLoading(true);
+            setError("");
+
+            try {
+                // First, check whether the recruiter has a company profile.
+                const companyData = await getMyCompany();
+
+                if (cancelled) return;
+
+                setCompany(companyData);
+                setShowCompanyForm(false);
+
+                // Only load jobs after a company profile exists.
+                const jobsData = await getMyJobs();
+                const records = getJobsFromResponse(jobsData);
+
+                if (!cancelled) {
+                    setJobs(Array.isArray(records) ? records : []);
+                }
+            } catch (err) {
+                if (cancelled) return;
+
+                if (err.response?.status === 404) {
+                    // A missing profile is a normal first-time onboarding state.
+                    setCompany(null);
+                    setJobs([]);
+                    setShowCompanyForm(true);
+                    setError("");
+                } else {
+                    console.error("Failed to initialize recruiter workspace:", err);
+                    setError(getErrorMessage(err));
+                }
+            } finally {
+                if (!cancelled) {
+                    setCompanyLoading(false);
+                    setLoading(false);
+                }
+            }
+        };
+
+        initializeWorkspace();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     const stats = useMemo(() => {
         const published = jobs.filter(
@@ -303,41 +344,135 @@ function RecruiterDashboard() {
         return (
             <main className="rd-page">
                 <div className="rd-container">
-                    <section className="rd-panel company-profile-container" style={{ maxWidth: 720, margin: "48px auto", padding: 32 }}>
-                        <h1>Complete Your Company Profile</h1>
-                        <p>Please complete your company details before creating jobs. Your profile will be sent to the admin for verification.</p>
-                        <form onSubmit={handleCompanySubmit} style={{ display: "grid", gap: 16 }}>
-                            <label>
-                                Company Name *
-                                <input type="text" value={companyData.name} onChange={(e) => setCompanyData({ ...companyData, name: e.target.value })} required maxLength={200} />
+                    <section className="rd-onboarding">
+                        <div className="rd-onboarding-header">
+                        <span className="rd-section-kicker">
+                            RECRUITER ONBOARDING
+                        </span>
+
+                            <h1>Build your company profile</h1>
+
+                            <p>
+                                Introduce your organization to students.
+                                Your details will be reviewed by the CampusOS
+                                administration team before recruitment begins.
+                            </p>
+                        </div>
+
+                        <form
+                            className="rd-company-form"
+                            onSubmit={handleCompanySubmit}
+                        >
+                            <div className="rd-form-grid">
+                                <label>
+                                    Company name <span>*</span>
+                                    <input
+                                        type="text"
+                                        value={companyData.name}
+                                        onChange={(e) =>
+                                            setCompanyData({
+                                                ...companyData,
+                                                name: e.target.value,
+                                            })
+                                        }
+                                        placeholder="e.g. Acme Technologies"
+                                        required
+                                        maxLength={200}
+                                    />
+                                </label>
+
+                                <label>
+                                    Your designation <span>*</span>
+                                    <input
+                                        type="text"
+                                        value={companyData.designation}
+                                        onChange={(e) =>
+                                            setCompanyData({
+                                                ...companyData,
+                                                designation: e.target.value,
+                                            })
+                                        }
+                                        placeholder="e.g. HR Manager"
+                                        required
+                                        maxLength={100}
+                                    />
+                                </label>
+
+                                <label>
+                                    Company website
+                                    <input
+                                        type="url"
+                                        value={companyData.website}
+                                        onChange={(e) =>
+                                            setCompanyData({
+                                                ...companyData,
+                                                website: e.target.value,
+                                            })
+                                        }
+                                        placeholder="https://example.com"
+                                        maxLength={500}
+                                    />
+                                </label>
+
+                                <label>
+                                    Company location
+                                    <input
+                                        type="text"
+                                        value={companyData.location}
+                                        onChange={(e) =>
+                                            setCompanyData({
+                                                ...companyData,
+                                                location: e.target.value,
+                                            })
+                                        }
+                                        placeholder="City, Country"
+                                        maxLength={200}
+                                    />
+                                </label>
+                            </div>
+
+                            <label className="rd-description-field">
+                                About your company
+                                <textarea
+                                    value={companyData.description}
+                                    onChange={(e) =>
+                                        setCompanyData({
+                                            ...companyData,
+                                            description: e.target.value,
+                                        })
+                                    }
+                                    placeholder="Tell students about your organization, its work and opportunities..."
+                                    rows={5}
+                                    maxLength={5000}
+                                />
                             </label>
-                            <label>
-                                Company Description
-                                <textarea value={companyData.description} onChange={(e) => setCompanyData({ ...companyData, description: e.target.value })} maxLength={5000} rows={4} />
-                            </label>
-                            <label>
-                                Website
-                                <input type="url" placeholder="https://example.com" value={companyData.website} onChange={(e) => setCompanyData({ ...companyData, website: e.target.value })} maxLength={500} />
-                            </label>
-                            <label>
-                                Location
-                                <input type="text" value={companyData.location} onChange={(e) => setCompanyData({ ...companyData, location: e.target.value })} maxLength={200} />
-                            </label>
-                            <label>
-                                Your Designation *
-                                <input type="text" value={companyData.designation} onChange={(e) => setCompanyData({ ...companyData, designation: e.target.value })} required maxLength={100} />
-                            </label>
-                            <button type="submit" className="rd-primary-button" disabled={companyLoading}>
-                                {companyLoading ? "Saving..." : "Create Company Profile"}
+
+                            {error && (
+                                <p className="rd-form-error" role="alert">
+                                    {error}
+                                </p>
+                            )}
+
+                            <button
+                                type="submit"
+                                className="rd-primary-button rd-submit-company"
+                                disabled={companyLoading}
+                            >
+                                {companyLoading
+                                    ? "Creating profile..."
+                                    : "Submit for verification"}
                             </button>
-                            {error && <p role="alert">{error}</p>}
+
+                            <p className="rd-form-footnote">
+                                Your profile will remain pending until an
+                                administrator reviews it.
+                            </p>
                         </form>
                     </section>
                 </div>
             </main>
         );
     }
-
     return (
         <main className="rd-page">
             <div className="rd-container">

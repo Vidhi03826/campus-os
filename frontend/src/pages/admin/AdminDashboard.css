@@ -442,3 +442,431 @@
         transition-duration: .01ms !important;
     }
 }
+/* =========================================
+   ADMIN DESKTOP LAYOUT — FIXED SIDEBAR
+========================================= */
+
+.admin-shell {
+    width: 100%;
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+}
+
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: 264px;
+    height: 100vh;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.2) transparent;
+}
+
+.admin-main {
+    width: calc(100% - 264px);
+    height: 100vh;
+    min-width: 0;
+    margin-left: 264px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c9c8eb transparent;
+}
+
+.admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+.admin-content {
+    width: 100%;
+    min-height: calc(100vh - 78px);
+    margin: 0 auto;
+}
+
+/* =========================================
+   OVERVIEW CHART LAYOUT
+========================================= */
+
+.admin-visual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 21px;
+    margin-bottom: 22px;
+    align-items: stretch;
+}
+
+.admin-chart-panel {
+    min-width: 0;
+    min-height: 270px;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-chart-content {
+    flex: 1;
+    min-height: 185px;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 24px;
+    padding: 10px 25px 25px;
+}
+
+.admin-chart-caption {
+    flex-shrink: 0;
+    padding: 8px 11px;
+    border: 1px solid #e8e9fa;
+    border-radius: 9px;
+    background: #f6f6ff;
+    color: #625bd0;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Community composition donut */
+
+.admin-donut-wrap {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+}
+
+.admin-donut {
+    --student-share: 0%;
+    width: 154px;
+    height: 154px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    border-radius: 50%;
+    background: conic-gradient(
+            #7167e8 0 var(--student-share),
+            #49b6a0 var(--student-share) 100%
+    );
+    box-shadow: 0 8px 24px rgba(75, 82, 170, .12);
+}
+
+.admin-donut::before {
+    content: "";
+    position: absolute;
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.admin-donut-center {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.admin-donut-center strong {
+    color: #202a49;
+    font: 800 25px Manrope, sans-serif;
+}
+
+.admin-donut-center span {
+    color: #8993a8;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.admin-chart-legend {
+    flex: 1;
+    min-width: 130px;
+    display: grid;
+    align-content: center;
+    gap: 18px;
+}
+
+.admin-chart-legend > div {
+    display: grid;
+    grid-template-columns: 11px minmax(65px, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    color: #77839a;
+    font-size: 11px;
+}
+
+.admin-chart-legend strong {
+    color: #26314e;
+    font-size: 12px;
+}
+
+.admin-chart-legend small {
+    min-width: 34px;
+    color: #8d96aa;
+    font-size: 10px;
+    text-align: right;
+}
+
+.admin-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.admin-legend-dot.students {
+    background: #7167e8;
+}
+
+.admin-legend-dot.recruiters {
+    background: #49b6a0;
+}
+
+/* Job status distribution */
+
+.admin-job-bars {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 19px;
+    padding: 12px 25px 22px;
+}
+
+.admin-job-bar-row {
+    display: grid;
+    gap: 9px;
+}
+
+.admin-job-bar-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #77839a;
+    font-size: 11px;
+}
+
+.admin-job-bar-label strong {
+    color: #26314e;
+    font-size: 12px;
+}
+
+.admin-job-bar-track,
+.admin-application-track {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #eef0f7;
+}
+
+.admin-job-bar-track > span,
+.admin-application-track > span {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    border-radius: inherit;
+    transition: width .5s ease;
+}
+
+.admin-job-bar-track .published {
+    background: linear-gradient(90deg, #4cbd91, #70d6ad);
+}
+
+.admin-job-bar-track .draft {
+    background: linear-gradient(90deg, #eab45d, #f5ce83);
+}
+
+.admin-job-bar-track .closed {
+    background: linear-gradient(90deg, #e77982, #f3a0a5);
+}
+
+.admin-chart-footnote {
+    margin: 3px 0 0;
+    color: #9aa3b4;
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+/* Application pipeline */
+
+.admin-application-chart {
+    grid-column: 1 / -1;
+    min-height: 290px;
+}
+
+.admin-application-bars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 30px;
+    padding: 8px 25px 24px;
+}
+
+.admin-application-row {
+    display: grid;
+    gap: 9px;
+}
+
+.admin-application-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #77839a;
+    font-size: 11px;
+}
+
+.admin-application-label strong {
+    margin-left: auto;
+    color: #26314e;
+    font-size: 12px;
+}
+
+.admin-application-label small {
+    min-width: 34px;
+    color: #8c96aa;
+    font-size: 10px;
+    text-align: right;
+}
+
+.admin-application-track .applied {
+    background: #6f83e8;
+}
+
+.admin-application-track .review {
+    background: #e8b45d;
+}
+
+.admin-application-track .shortlisted {
+    background: #42b99b;
+}
+
+.admin-application-track .interview {
+    background: #a27be4;
+}
+
+.admin-application-track .selected {
+    background: #37a879;
+}
+
+.admin-application-track .rejected {
+    background: #e47d87;
+}
+
+.admin-application-track .withdrawn {
+    background: #9ba5b7;
+}
+
+/* =========================================
+   RESPONSIVE LAYOUT
+========================================= */
+
+@media (max-width: 1100px) and (min-width: 761px) {
+    .admin-sidebar {
+        width: 232px;
+    }
+
+    .admin-main {
+        width: calc(100% - 232px);
+        margin-left: 232px;
+    }
+
+    .admin-visual-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-application-chart {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 760px) {
+    .admin-shell {
+        height: 100vh;
+        min-height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        position: relative;
+        inset: auto;
+        z-index: 20;
+        width: 100%;
+        height: auto;
+        min-height: auto;
+        max-height: none;
+        flex-shrink: 0;
+        overflow: visible;
+    }
+
+    .admin-main {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        flex: 1;
+        margin-left: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .admin-topbar {
+        position: sticky;
+        top: 0;
+    }
+
+    .admin-visual-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-application-chart {
+        grid-column: auto;
+    }
+
+    .admin-chart-content {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .admin-application-bars {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    .admin-donut {
+        width: 135px;
+        height: 135px;
+    }
+
+    .admin-donut::before {
+        width: 92px;
+        height: 92px;
+    }
+
+    .admin-chart-content {
+        gap: 18px;
+        padding-inline: 15px;
+    }
+
+    .admin-chart-legend {
+        min-width: 115px;
+    }
+
+    .admin-job-bars,
+    .admin-application-bars {
+        padding-inline: 17px;
+    }
+}
+
+
+

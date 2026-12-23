@@ -25,9 +25,10 @@ import {
     useNavigate,
 } from "react-router-dom";
 
-import { useAuth } from "./auth/AuthContext";
-import { getUnreadNotificationCount } from "./api/notificationApi";
-import "./styles/app-shell-premium.css";
+import { useAuth } from "../../auth/AuthContext";
+import { getUnreadNotificationCount } from "../../api/notificationApi";
+import "../../styles/app-shell-premium.css";
+
 const navigation = {
     STUDENT: [
         {
@@ -78,11 +79,7 @@ const navigation = {
             path: "/recruiter/jobs/new",
             icon: FileText,
         },
-        {
-            label: "Applicants",
-            path: "/recruiter/jobs",
-            icon: Users,
-        },
+        
         {
             label: "Company",
             path: "/recruiter/company",

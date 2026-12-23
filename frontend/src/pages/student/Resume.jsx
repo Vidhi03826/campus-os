@@ -17,7 +17,6 @@ import {
     downloadResume,
     getResumeMetadata,
     getJobs,
-    analyzeResumeForJob,
     uploadResume,
 } from "../../api/studentApi";
 
@@ -44,7 +43,7 @@ function Resume() {
     const [jobs, setJobs] = useState([]);
     const [selectedJobId, setSelectedJobId] = useState("");
     const [analysis, setAnalysis] = useState(null);
-    const [analyzing, setAnalyzing] = useState(false);
+
 
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
@@ -86,8 +85,12 @@ function Resume() {
 
     useEffect(() => {
         let cancelled = false;
-        getJobs({ page: 0, size: 100, sort: "createdAt,desc" })
-            .then((response) => {
+        getJobs({
+            page: 0,
+            size: 10,
+            sortBy: "createdAt",
+            sortDir: "desc",
+        })            .then((response) => {
                 const list = Array.isArray(response)
                     ? response
                     : response?.content || response?.jobs || response?.data || [];
@@ -99,24 +102,18 @@ function Resume() {
         return () => { cancelled = true; };
     }, []);
 
-    const handleAnalyzeResume = async () => {
+    const handleAnalyzeResume = () => {
         if (!selectedJobId) {
             setError("Choose a job to analyze your resume against.");
             return;
         }
-        try {
-            setAnalyzing(true);
-            setError("");
-            const result = await analyzeResumeForJob(selectedJobId);
-            setAnalysis(result);
-        } catch (err) {
-            const message = err?.response?.data?.message ||
-                "Unable to analyze this resume. Ensure your PDF is readable and try again.";
-            setError(message);
-            showError(message);
-        } finally {
-            setAnalyzing(false);
-        }
+
+        const message =
+            "Resume analysis is under development. Your resume is safely available for upload and download.";
+
+        setAnalysis(null);
+        setError(message);
+        showError(message);
     };
 
     const validateFile = (file) => {
@@ -500,16 +497,11 @@ function Resume() {
 
                     <button
                         className="primary-button"
-                        onClick={() =>
-                            inputRef.current?.click()
-                        }
+                        onClick={() => inputRef.current?.click()}
                         disabled={uploading}
                     >
-                        <Upload size={17} />
-
-                        {uploading
-                            ? "Uploading..."
-                            : "Choose PDF"}
+                        <Upload size={16} />
+                        {uploading ? "Uploading..." : "Upload resume"}
                     </button>
 
                     <input
@@ -541,8 +533,13 @@ function Resume() {
                                 <option value={job.id} key={job.id}>{job.title} — {job.companyName || job.company?.name || "Company"}</option>
                             ))}
                         </select>
-                        <button className="primary-button" onClick={handleAnalyzeResume} disabled={analyzing || !selectedJobId}>
-                            <FileCheck2 size={16} /> {analyzing ? "Analyzing resume..." : "Analyze resume"}
+                        <button
+                            className="primary-button"
+                            onClick={handleAnalyzeResume}
+                            disabled={!selectedJobId}
+                        >
+                            <FileCheck2 size={16} />
+                            Analyze resume
                         </button>
                     </div>
                     {analysis && (

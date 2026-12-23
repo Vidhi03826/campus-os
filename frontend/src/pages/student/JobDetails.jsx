@@ -48,22 +48,22 @@ function formatSalary(min, max) {
 
     const format = (value) => {
         if (value >= 10000000) {
-            return `â‚¹${(value / 10000000).toFixed(1)}Cr`;
+            return `\u20B9${(value / 10000000).toFixed(1)}Cr`;
         }
 
         if (value >= 100000) {
-            return `â‚¹${(value / 100000).toFixed(1)}L`;
+            return `\u20B9${(value / 100000).toFixed(1)}L`;
         }
 
         if (value >= 1000) {
-            return `â‚¹${Math.round(value / 1000)}K`;
+            return `\u20B9${Math.round(value / 1000)}K`;
         }
 
-        return `â‚¹${value}`;
+        return `\u20B9${value}`;
     };
 
     if (min != null && max != null) {
-        return `${format(min)} â€“ ${format(max)}`;
+        return `${format(min)} \u2013 ${format(max)}`;
     }
 
     if (min != null) {
@@ -148,7 +148,7 @@ function normalizeList(value) {
 
     if (typeof value === "string") {
         return value
-            .split(/\r?\n|â€¢|;/)
+            .split(/\r?\n|\u2022|;/)
             .map((item) => item.trim())
             .filter(Boolean);
     }
@@ -193,7 +193,7 @@ function getExperienceText(job) {
             return `${min} years`;
         }
 
-        return `${min} â€“ ${max} years`;
+        return `${min} \u2013 ${max} years`;
     }
 
     if (min != null) {
@@ -202,7 +202,6 @@ function getExperienceText(job) {
 
     return `Up to ${max} years`;
 }
-
 function DetailSkeleton() {
     return (
         <div className="job-details-shell">
@@ -251,7 +250,7 @@ function DetailSkeleton() {
 }
 
 function JobDetails() {
-    const { jobId } = useParams();
+    const { id: jobId } = useParams();
     const navigate = useNavigate();
 
     const { success, error: showError, info } = useToast();
