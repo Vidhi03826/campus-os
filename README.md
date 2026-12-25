@@ -526,3 +526,30 @@ Jabalpur Engineering College
 **CampusOS â€” Making campus recruitment more connected, transparent, and intelligent.**
 
 </p>
+## Day 3 — Job Recommendation & Matching Engine
+
+Implemented a deterministic, explainable job-matching system.
+
+### Features
+- Personalized job recommendations based on student profile skills.
+- Resume-based skill extraction and matching.
+- Combines resume skills with profile skills, avoiding duplicates.
+- Calculates job match percentages based on recognized required skills.
+- Displays matched and missing skills for each job.
+- Ranks recommendations by match score and other deterministic tie-breakers.
+- Graceful fallback to profile skills when resume extraction is unavailable.
+- Integrated recommendations into the Student Dashboard and Discover Jobs page.
+
+### Technical Implementation
+- Java and Spring Boot backend.
+- React frontend integration.
+- Reusable skill normalization and matching service.
+- REST endpoint: `GET /api/students/me/job-matches`
+- Unit and integration testing.
+
+### Verification
+- Backend full test suite: passed.
+- Frontend ESLint: passed.
+- Frontend production build: passed.
+
+Note: Matching is deterministic and skill-based, not semantic AI matching.
